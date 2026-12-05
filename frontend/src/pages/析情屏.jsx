@@ -3,8 +3,15 @@ import { api } from "../api.js";
 
 export default function 析情屏() {
   const [g, setG] = useState(null);
+  const [ro, setRo] = useState(null);
   const [错, set错] = useState("");
-  const 刷 = () => api("/api/情概况").then(setG).catch((e) => set错(e.message));
+  const 刷 = () => {
+    set错("");
+    Promise.all([
+      api("/api/情概况").then(setG),
+      api("/api/只读概况").then(setRo),
+    ]).catch((e) => set错(e.message));
+  };
   useEffect(() => { 刷(); }, []);
   const 跑 = async (path) => {
     set错("");
@@ -32,6 +39,24 @@ export default function 析情屏() {
           <li><b>{g.权威开}</b><span>权威开</span></li>
           <li><b>{g.空桩}</b><span>空桩</span></li>
         </ul>
+      )}
+
+      <h3 className="小节">只读徽 · 跟钉号走（钉号 → 格号 → 声明世代）</h3>
+      {ro && (
+        <div className="钉徽行">
+          {ro.活跃清单.length === 0 && (
+            <span className="钉徽 空">无活跃钉：只读水位为空，格可升写</span>
+          )}
+          {ro.活跃清单.map((p) => (
+            <span className="钉徽" key={p.钉号} title={`${p.格号} · 声明世代 ${p.声明世代}`}>
+              <b>{p.钉号}</b>
+              <em>{p.格号} · 世代{p.声明世代}</em>
+            </span>
+          ))}
+          {ro.半写钉 > 0 && (
+            <span className="钉徽 半">半写残钉 {ro.半写钉}（待拉起核验）</span>
+          )}
+        </div>
       )}
     </div>
   );
